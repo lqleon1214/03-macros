@@ -12,6 +12,8 @@ pub fn derive_enum_form(input: TokenStream) -> TokenStream {
     println!("{:#?}", input);
     // get the ident
     let ident = input.ident;
+    // get generics
+    let generics = input.generics;
     // get enum variants
     let variants = match input.data  {
         syn::Data::Enum(data) => data.variants,
@@ -31,7 +33,7 @@ pub fn derive_enum_form(input: TokenStream) -> TokenStream {
                     );
                     let ty = &field.ty;
                     quote!{
-                        impl From<#ty> for #ident {
+                        impl #generics From<#ty> for #ident #generics {
                             fn from(v: #ty) -> Self {
                                 #ident::#var(v)
                             }

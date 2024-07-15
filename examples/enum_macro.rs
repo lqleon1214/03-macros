@@ -2,26 +2,26 @@ use macros::EnumForm;
 
 #[allow(unused)]
 #[derive(Debug, EnumForm)]
-enum Direction {
-    Up(DirectionUp),
+enum Direction<T> {
+    Up(DirectionUp<T>),
     Down,
 }
 
 #[allow(unused)]
 #[derive(Debug)]
-struct DirectionUp {
-    speed: u32,
+struct DirectionUp<T> {
+    speed: T,
 }
 
-impl DirectionUp {
-    fn new(speed: u32) -> Self {
+impl<T> DirectionUp<T> {
+    fn new(speed: T) -> Self {
         Self{speed}
     }
 }
 
 
 fn main() {
-    let up: Direction = DirectionUp::new(42).into();
+    let up: Direction<i32> = DirectionUp::new(42).into();
     println!("{:?}", up);
 }
 
