@@ -21,7 +21,7 @@ impl<T> DirectionUp<T> {
 
 
 fn main() {
-    // let up: Direction<i32> = DirectionUp::new(42).into();
-    // println!("{:?}", up);
+    let up: Direction<i32> = DirectionUp::new(42).into();
+    println!("{:?}", up);
 }
 
