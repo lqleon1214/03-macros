@@ -1,12 +1,14 @@
 mod enum_from;
 mod enum_from_darling;
-mod auto;
+mod auto_deref;
+mod auto_debug;
 
 // proc macro crate
 use proc_macro::TokenStream;
 use enum_from::process_enum_from;
 use enum_from_darling::process_enum_from_darling;
-use auto::{process_auto_deref, process_auto_debug};
+use auto_deref::process_auto_deref;
+use auto_debug::process_auto_debug;
 use syn::DeriveInput;
 
 /// for enum, we'd like to generate From impls for each variant
