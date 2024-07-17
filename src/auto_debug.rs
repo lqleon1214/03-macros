@@ -4,7 +4,6 @@ use syn::DeriveInput;
 use quote::quote;
 
 #[derive(Debug, FromDeriveInput)]
-#[darling(attributes(debug))]
 struct AutoDebugInfo {
     ident: syn::Ident,
     generics: syn::Generics,
@@ -29,43 +28,29 @@ pub(crate) fn process_auto_debug(input: DeriveInput) -> TokenStream{
     } = AutoDebugInfo::from_derive_input(&input).unwrap() else {
         panic!("AutoDebug only works on structs");
     };
-    println!("{:#?}", fields);
+    // println!("{:#?}", fields);
 
     // format!("Struct { field1: {:?}, field2: {:?}}", self.field1, self.field2)
     // format!("Struct({:?}, {:?})", self.field1, self.field2)
 
-    let mut fmt_str = vec![];
-    let mut fmt_args = vec![];
 
-    for (idx, field) in fields.iter().enumerate() {
-        if field.skip {
-            continue;
-        }
-        let ident = field.ident.as_ref();
-
-        fmt_str.push(format!("{}: {{:?}}", ident));
-        fmt_args.push(quote! {
-            &self.#ident,
-        });
-    }
-
-    let fields = fields.iter().filter_map(|field| {
+    let fields = fields.iter().map(|field| {
         let ident = field.ident.as_ref().unwrap();
         if field.skip{
-            None
+            quote! {}
         } else {
-            Some(quote! {
-                stringify!(#ident), &self.#ident,
-            })
+            quote! {
+                .field(stringify!(#ident), &self.#ident)
+            }
         }
     });
     quote!{
         impl ::core::fmt::Debug for #ident # generics {
             #[inline]
             fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
-                format!(
-                    concat!(stringify!(#ident), " {{", #(#fields),*" }}"),
-                )
+                f.debug_struct(stringify!(#ident))
+                    #(#fields)*
+                    .finish()
             }
         }
     }
