@@ -1,6 +1,6 @@
-use macros::{AutoDebug, AutoDeref};
+use macros::AutoDeref;
 
-
+#[allow(unused)]
 #[derive(Debug, AutoDeref)]
 #[deref(mutable = true, field = "inner")]
 struct RespBulkString {
@@ -9,5 +9,9 @@ struct RespBulkString {
 }
 
 fn main() {
-
+    let s = RespBulkString {
+        inner: "hello".to_string(),
+        nothing:(),
+    };
+    println!("{:?}", s);
 }

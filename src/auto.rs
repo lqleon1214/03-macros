@@ -1,6 +1,6 @@
-use darling::{ast::Data, FromDeriveInput, FromField, FromMeta};
+use darling::{ast::Data, FromDeriveInput, FromField};
 use proc_macro2::TokenStream;
-use syn::{Data, DeriveInput};
+use syn::DeriveInput;
 use quote::quote;
 
 #[derive(Debug, FromDeriveInput)]
@@ -35,17 +35,43 @@ pub(crate) fn process_auto_deref(input: DeriveInput) -> TokenStream{
     } = AutoDerefInfo::from_derive_input(&input).unwrap() else {
         panic!("AutoDeref only works on struct");
     };
-    if let Some(field) = field {
-        let ty = match fields.iter().find(|f| f.ident.unwrap() == field) {
-            Some(f) => &f.ty,
+    let (fd, ty) = if let Some(field) = field {
+        match fields.iter().find(|f| f.ident.as_ref().unwrap() == &field) {
+            Some(f) => (field, &f.ty),
             None => panic!("field {:?} not found in the data structure", field),
-        };
+        }
     } else {
-        
+        // if only 1 field, use that field
+        if fields.len() == 1 {
+            let f = fields.iter().next().unwrap();
+            (f.ident.as_ref().unwrap().clone(), &f.ty)
+        } else {
+            panic!("AutoDeref only works on structs with 1 field or with field attribute");
+        }
+    };
+
+    let mut code = vec![quote!{
+        impl #generics std::ops::Deref for #ident #generics {
+            type Target = #ty;
+
+            fn deref(&self) -> &Self::Target {
+                &self.#fd
+            }
+        }
+    }];
+
+    if mutable {
+        code.push(quote! {
+            impl #generics std::ops::DerefMut for #ident #generics {
+                fn deref_mut(&mut self) -> &mut Self::Target {
+                    &mut self.#fd
+                }
+            }
+        });
     }
 
-    quote!{
-
+    quote! {
+        #(#code)*
     }
 }
 
